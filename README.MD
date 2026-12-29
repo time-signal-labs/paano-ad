@@ -55,14 +55,16 @@ See [Data format](#data-format) for the CSV format and the validation rules.
 
 ## Inference
 
-**Input.** The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. The file should contain new observations of the same time series used for training, with the same `id` values. The data can include anomalies. Both batch transform jobs and real-time endpoints are supported.
+**Input.** The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. The file should contain new observations of the same time series used for training, with the same `id` values. Both batch transform jobs and real-time endpoints are supported.
 
 **Output.** The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
 
 In the univariate case, each score refers to the single time series in the dataset.
 In the multivariate case, each score refers to all the time series in the dataset; consider training a separate model on each individual time series, treating each of them as a univariate time series, if the time series are not related, or if you need to identify the anomalies separately in each time series.
 
-The scores are returned as they are, without any thresholding. The sample notebooks show how to calibrate the threshold from the scores of the training data.
+The scores are returned as they are, without any thresholding.
+The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
+This is only an example: other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
 
 ## Instance types
 
