@@ -184,7 +184,12 @@ estimator = AlgorithmEstimator(
     role="<sagemaker-execution-role>",
     instance_count=1,
     instance_type="ml.m5.2xlarge",
-    hyperparameters={"patch_size": 96},
+    hyperparameters={
+        "patch_size": 96,
+        "batch_size": 512,
+        "learning_rate": 0.0001,
+        "iterations": 100,
+    },
 )
 
 estimator.fit({"training": "s3://<bucket>/train/"})
