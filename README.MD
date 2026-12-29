@@ -35,7 +35,7 @@ The training algorithm takes as input the following hyperparameters:
 
 | Name | Type | Min | Max | Default | Description |
 |---|---|---|---|---|---|
-| `patch_size` | `int` | 8 | 1024 | 96 | Length of a patch, in time steps. Choose a length that spans the shortest pattern describing normal behavior, for example one full cycle of a periodic series. |
+| `patch_size` | `int` | 8 | 1024 | 96 | Length of a patch, in time steps. It should span the shortest pattern that describes normal behavior, for example one full cycle of a periodic series. |
 | `batch_size` | `int` | 16 | 4096 | 512 | Number of patches processed in each training iteration. |
 | `learning_rate` | `float` | 0.000001 | 0.1 | 0.0001 | Learning rate at the start of training. |
 | `iterations` | `int` | 1 | 10000 | 100 | Number of training iterations. |
@@ -51,7 +51,7 @@ Hyperparameter tuning jobs are not supported: according to the paper the model i
 
 **Resources.** A training job runs on one instance, on its GPU if it has one and on its CPU otherwise. Training across several instances or several GPUs is not available.
 
-See [Data format](#data-format) for the CSV format and the validation rules.
+The CSV format and the validation rules are described in [Data format](#data-format).
 
 ## Inference
 
@@ -60,11 +60,11 @@ See [Data format](#data-format) for the CSV format and the validation rules.
 **Output.** The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
 
 In the univariate case, each score refers to the single time series in the dataset.
-In the multivariate case, each score refers to all the time series in the dataset; consider training a separate model on each individual time series, treating each of them as a univariate time series, if the time series are not related, or if you need to identify the anomalies separately in each time series.
+In the multivariate case, each score refers to all the time series in the dataset; a separate model can be trained on each individual time series, treated as a univariate time series, when the time series are not related or when the anomalies need to be identified separately in each of them.
 
 The scores are returned as they are, without any thresholding.
 The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
-This is only an example: other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
+This is only an example, and other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
 
 ## Instance types
 
@@ -79,7 +79,7 @@ Training jobs, batch transform jobs and real-time endpoints can use the followin
 
 The snippets below use version 2 of the SageMaker Python SDK.
 
-Train a model on the CSV files in an S3 folder:
+Training a model on the CSV files in an S3 folder:
 
 ```python
 from sagemaker.algorithm import AlgorithmEstimator
@@ -95,7 +95,7 @@ estimator = AlgorithmEstimator(
 estimator.fit({"training": "s3://<bucket>/train/"})
 ```
 
-Score the CSV files in an S3 folder with a batch transform job:
+Scoring the CSV files in an S3 folder with a batch transform job:
 
 ```python
 transformer = estimator.transformer(
@@ -108,7 +108,7 @@ transformer = estimator.transformer(
 transformer.transform("s3://<bucket>/test/", content_type="text/csv")
 ```
 
-Deploy the model to a real-time endpoint:
+Deploying the model to a real-time endpoint:
 
 ```python
 predictor = estimator.deploy(
@@ -147,13 +147,10 @@ time,id,value
 2026-01-01T00:01:00Z,ts2,0.776794
 ```
 
-- Files must be UTF-8 encoded and comma-separated.
-- Rows and columns can appear in any order. The data is sorted by "id" and "time" internally.
-- Additional columns are ignored.
-- Leading and trailing whitespace is removed from column names and field values.
-- Series identifiers cannot be empty.
-
-A single distinct `id` represents a univariate time series. Multiple distinct `id`s represent the variables of a single multivariate time series.
+The files are expected to be UTF-8 encoded and comma-separated.
+The rows and the columns can appear in any order, as the columns are read by name and the data is sorted by `id` and `time` internally.
+Any additional column is ignored, and leading and trailing whitespace is removed from the column names and from the field values.
+The series identifiers cannot be empty: a single distinct `id` represents a univariate time series, while several distinct `id` values represent the variables of a single multivariate time series.
 
 ### Timestamps
 
@@ -169,15 +166,14 @@ Timestamps can be given in ISO 8601 format or as Unix epoch:
 | Unix epoch (microseconds) | `1767225600000000` |
 | Unix epoch (nanoseconds) | `1767225600000000000` |
 
-- *Time zones:* All timestamps are converted to UTC. Timestamps without an explicit offset are assumed to be UTC.
-- *Epoch units:* Units are inferred from the magnitude of the integer. Each CSV must use a single epoch unit throughout.
-
-Use either ISO 8601 or Unix epoch timestamps throughout each CSV. Do not mix formats. 
+All timestamps are converted to UTC, and timestamps without an explicit offset are assumed to be in UTC already.
+For Unix epoch timestamps, the unit is inferred from the magnitude of the integer, so each CSV must use a single unit throughout.
+Each CSV must also use a single format, either ISO 8601 or Unix epoch, as the two cannot be mixed.
 Other date formats, such as `01/02/2026` and `Jan 1 2026`, are not supported.
 
 ### Values
 
-Values must be finite numbers. Use a dot (`.`) as the decimal separator and omit thousands separators. Scientific notation is supported.
+Values must be finite numbers. The decimal separator is a dot (`.`), and thousands separators are not allowed. Scientific notation is supported.
 
 | Input | Valid | Reason |
 |---|:---:|---|
@@ -230,14 +226,12 @@ For example, with a patch size of 96, training requires at least 195 time steps,
 #### Training
 
 Only files ending in `.csv` directly inside the input directory are read. Subdirectories are ignored.
-
 A series can span multiple files, for example one file per month. Duplicate timestamps, sampling regularity and alignment are checked across the combined dataset.
 
 #### Batch transform and real-time inference
 
 Each request must include a CSV header and all observations required for inference. Data is not combined across requests.
-
-For batch transform, configure SageMaker to send each input file as a single request without splitting it into individual records, which is what happens when `SplitType` is left unset.
+For batch transform, each input file must be sent as a single request, without being split into individual records, which is what happens when `SplitType` is left unset.
 
 ### Validation errors
 
