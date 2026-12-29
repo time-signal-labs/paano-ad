@@ -5,7 +5,6 @@ time series anomaly detection with patch-based representation learning (PaAno, I
 It runs training and inference from CSV data on CPU and GPU instances, 
 and can be used for univariate and multivariate time series.
 The model is trained on normal data only and does not require anomaly labels.
-The algorithm is implemented in PyTorch 2.6.
 
 ## Model description
 
@@ -20,6 +19,10 @@ The cosine distance between each of these embeddings and its nearest embeddings 
 the higher the score at a given time step, the more it deviates from the normal pattern learned during training.
 
 PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 2024) for both univariate and multivariate time series anomaly detection.
+
+## Model implementation
+
+The algorithm implements PaAno in PyTorch, and its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12).
 
 ## Intended use
 
