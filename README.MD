@@ -24,6 +24,13 @@ PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 202
 
 The algorithm implements PaAno in PyTorch. Its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12). The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
 
+Training jobs, batch transform jobs and real-time endpoints can use the following instance types:
+
+| Device | Instance types |
+|---|---|
+| CPU | `ml.m5.xlarge`, `ml.m5.2xlarge`, `ml.m5.4xlarge` |
+| GPU | `ml.g4dn.xlarge`, `ml.g4dn.2xlarge`, `ml.g5.xlarge`, `ml.g5.2xlarge` |
+
 ## Intended use
 
 PaAno is designed for measurements that are recorded at regular intervals and repeat over time.
@@ -66,16 +73,7 @@ The scores are returned as they are, without any thresholding.
 The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
 This is only an example, and other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
 
-## Instance types
-
-Training jobs, batch transform jobs and real-time endpoints can use the following instance types:
-
-| Device | Instance types |
-|---|---|
-| CPU | `ml.m5.xlarge`, `ml.m5.2xlarge`, `ml.m5.4xlarge` |
-| GPU | `ml.g4dn.xlarge`, `ml.g4dn.2xlarge`, `ml.g5.xlarge`, `ml.g5.2xlarge` |
-
-## Usage
+## Sample code
 
 The snippets below use version 2 of the SageMaker Python SDK.
 
@@ -150,7 +148,11 @@ time,id,value
 The files are expected to be UTF-8 encoded and comma-separated.
 The rows and the columns can appear in any order, as the columns are read by name and the data is sorted by `id` and `time` internally.
 Any additional column is ignored, and leading and trailing whitespace is removed from the column names and from the field values.
-The series identifiers cannot be empty: a single distinct `id` represents a univariate time series, while several distinct `id` values represent the variables of a single multivariate time series.
+
+### Identifiers
+
+A single distinct `id` represents a univariate time series, while several distinct `id` values represent the variables of a single multivariate time series.
+The `id`s cannot be empty. 
 
 ### Timestamps
 
@@ -171,6 +173,11 @@ For Unix epoch timestamps, the unit is inferred from the magnitude of the intege
 Each CSV must also use a single format, either ISO 8601 or Unix epoch, as the two cannot be mixed.
 Other date formats, such as `01/02/2026` and `Jan 1 2026`, are not supported.
 
+Each timestamp must appear exactly once per series, and the interval between consecutive timestamps must be constant. 
+Gaps and timestamp deviations that result in unequal intervals are rejected.
+For multivariate data, all series must share the same sampling interval, the same first timestamp and the same last timestamp.
+Together, these requirements ensure that all variables are observed on the same time grid.
+
 ### Values
 
 Values must be finite numbers. The decimal separator is a dot (`.`), and thousands separators are not allowed. Scientific notation is supported.
@@ -188,21 +195,6 @@ Values must be finite numbers. The decimal separator is a dot (`.`), and thousan
 | `1.234,5` | No | Decimal comma |
 | `50%`, `$5.20`, `5.2 kW` | No | Symbols or units |
 
-### Time series requirements
-
-Each timestamp must appear exactly once per series, and the interval between consecutive timestamps must be constant. Gaps and timestamp deviations that result in unequal intervals are rejected.
-
-For multivariate data, all series must share the same sampling interval, the same first timestamp and the same last timestamp.
-Together, these requirements ensure that all variables are observed on the same time grid.
-
-### Minimum length
-
-The model reads the data in overlapping windows of `patch_size` consecutive time steps, called patches. A dataset with `n` time steps produces `n - patch_size + 1` patches.
-
-Training requires at least 100 patches, which correspond to `patch_size + 99` time steps, and shorter training datasets are rejected with an error.
-Inference requires at least one patch, which corresponds to `patch_size` time steps, and shorter inputs are rejected with an error.
-For example, with a patch size of 96, training requires at least 195 time steps, while inference requires at least 96.
-
 ### Input by execution mode
 
 | Mode | Input | Processing |
@@ -214,12 +206,13 @@ For example, with a patch size of 96, training requires at least 195 time steps,
 #### Training
 
 Only files ending in `.csv` directly inside the input directory are read. Subdirectories are ignored.
-A series can span multiple files, for example one file per month. Duplicate timestamps, sampling regularity and alignment are checked across the combined dataset.
+A series can span multiple files, for example one file per month. Duplicate timestamps, sampling regularity and alignment are checked across the combined dataset. Training requires at least 100 patches, which correspond to `patch_size + 99` time steps, and shorter training datasets are rejected with an error.
 
 #### Batch transform and real-time inference
 
 Each request must include a CSV header and all observations required for inference. Data is not combined across requests.
 For batch transform, each input file must be sent as a single request, without being split into individual records, so `SplitType` should not be set.
+Inference requires at least one patch, which corresponds to `patch_size` time steps, and shorter inputs are rejected with an error.
 
 ### Validation errors
 
