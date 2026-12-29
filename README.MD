@@ -20,10 +20,12 @@ the higher the score at a given time step, the more it deviates from the normal 
 
 PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 2024) for both univariate and multivariate time series anomaly detection.
 
+The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
+
 ## Model implementation
 
-The algorithm implements PaAno in PyTorch. Its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12). The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
-
+The algorithm implements PaAno in PyTorch. 
+Its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12).
 Training jobs, batch transform jobs and real-time endpoints can use the following instance types:
 
 | Device | Instance types |
