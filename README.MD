@@ -22,7 +22,7 @@ PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 202
 
 ## Model implementation
 
-The algorithm implements PaAno in PyTorch, and its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12).
+The algorithm implements PaAno in PyTorch. Its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12). The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
 
 ## Intended use
 
