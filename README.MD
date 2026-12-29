@@ -45,7 +45,7 @@ Hyperparameter tuning jobs are not supported: according to the paper the model i
 
 ## Training
 
-**Input.** The training algorithm has one input data channel: `training`. The channel is read in `File` mode and contains one or more CSV files (`text/csv`) with the time series. The training data should only contain normal data (i.e. without anomalies). No anomaly labels are required.
+**Input.** The training algorithm has one input data channel: `training`. The channel is read in `File` mode and contains one or more CSV files (`text/csv`) with the time series. The training data should only contain normal data (i.e. without anomalies). 
 
 **Output.** The training algorithm outputs the model artifacts, which contain the trained encoder and the memory bank.
 
@@ -192,7 +192,7 @@ Values must be finite numbers. Use a dot (`.`) as the decimal separator and omit
 
 ### Time series requirements
 
-Each series must satisfy the following requirements: each timestamp must appear exactly once per series, and the interval between consecutive timestamps must be constant. Gaps and timestamp deviations that result in unequal intervals are rejected.
+Each timestamp must appear exactly once per series, and the interval between consecutive timestamps must be constant. Gaps and timestamp deviations that result in unequal intervals are rejected.
 
 For multivariate data, all series must share the same sampling interval, the same first timestamp and the same last timestamp.
 Together, these requirements ensure that all variables are observed on the same time grid.
