@@ -197,22 +197,10 @@ Together, these requirements ensure that all variables are observed on the same 
 
 ### Minimum length
 
-The model reads the data in overlapping windows of `patch_size` consecutive time steps, called patches. A dataset with `n` time steps produces `n - patch_size + 1` patches. 
+The model reads the data in overlapping windows of `patch_size` consecutive time steps, called patches. A dataset with `n` time steps produces `n - patch_size + 1` patches.
 
-**Training:**
-
-| Length | Result |
-|---|---|
-| Fewer than 100 patches (`patch_size + 99` time steps) | Rejected with an error. |
-| 100 patches or more | Accepted. |
-
-**Inference:**
-
-| Length | Result |
-|---|---|
-| Fewer than `patch_size` time steps | Rejected with an error: not even one patch can be formed. |
-| `patch_size` time steps or more | Accepted. |
-
+Training requires at least 100 patches, which correspond to `patch_size + 99` time steps, and shorter training datasets are rejected with an error.
+Inference requires at least one patch, which corresponds to `patch_size` time steps, and shorter inputs are rejected with an error.
 For example, with a patch size of 96, training requires at least 195 time steps, while inference requires at least 96.
 
 ### Input by execution mode
@@ -231,7 +219,7 @@ A series can span multiple files, for example one file per month. Duplicate time
 #### Batch transform and real-time inference
 
 Each request must include a CSV header and all observations required for inference. Data is not combined across requests.
-For batch transform, each input file must be sent as a single request, without being split into individual records, which is what happens when `SplitType` is left unset.
+For batch transform, each input file must be sent as a single request, without being split into individual records, so `SplitType` should not be set.
 
 ### Validation errors
 
