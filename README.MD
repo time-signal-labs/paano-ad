@@ -73,56 +73,6 @@ The scores are returned as they are, without any thresholding.
 The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
 This is only an example, and other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
 
-## Sample code
-
-The snippets below use version 2 of the SageMaker Python SDK.
-
-Training a model on the CSV files in an S3 folder:
-
-```python
-from sagemaker.algorithm import AlgorithmEstimator
-
-estimator = AlgorithmEstimator(
-    algorithm_arn="<algorithm-arn>",
-    role="<sagemaker-execution-role>",
-    instance_count=1,
-    instance_type="ml.m5.2xlarge",
-    hyperparameters={"patch_size": 96},
-)
-
-estimator.fit({"training": "s3://<bucket>/train/"})
-```
-
-Scoring the CSV files in an S3 folder with a batch transform job:
-
-```python
-transformer = estimator.transformer(
-    instance_count=1,
-    instance_type="ml.m5.2xlarge",
-    accept="text/csv",
-    max_payload=100,
-)
-
-transformer.transform("s3://<bucket>/test/", content_type="text/csv")
-```
-
-Deploying the model to a real-time endpoint:
-
-```python
-predictor = estimator.deploy(
-    initial_instance_count=1,
-    instance_type="ml.m5.2xlarge",
-)
-```
-
-Complete examples with version 3 of the SageMaker Python SDK, covering training, batch transform and real-time inference, are available in the sample notebooks:
-
-| Resource | Univariate | Multivariate |
-|---|---|---|
-| Sample notebook | [sample_notebook_univariate.ipynb](https://github.com/time-signal-labs/paano-ad/blob/main/sample_notebook_univariate.ipynb) | [sample_notebook_multivariate.ipynb](https://github.com/time-signal-labs/paano-ad/blob/main/sample_notebook_multivariate.ipynb) |
-| Sample data | [sample_data/univariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_data/univariate) | [sample_data/multivariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_data/multivariate) |
-| Sample output | [sample_output/univariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_output/univariate) | [sample_output/multivariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_output/multivariate) |
-
 ## Data format
 
 Training, batch transform and real-time inference use the same CSV format and validation rules.
@@ -217,6 +167,56 @@ Inference requires at least one patch, which corresponds to `patch_size` time st
 ### Validation errors
 
 Invalid input is rejected with a descriptive error message identifying the affected file, request or series.
+
+## Sample code
+
+The snippets below use version 2 of the SageMaker Python SDK.
+
+Training a model on the CSV files in an S3 folder:
+
+```python
+from sagemaker.algorithm import AlgorithmEstimator
+
+estimator = AlgorithmEstimator(
+    algorithm_arn="<algorithm-arn>",
+    role="<sagemaker-execution-role>",
+    instance_count=1,
+    instance_type="ml.m5.2xlarge",
+    hyperparameters={"patch_size": 96},
+)
+
+estimator.fit({"training": "s3://<bucket>/train/"})
+```
+
+Scoring the CSV files in an S3 folder with a batch transform job:
+
+```python
+transformer = estimator.transformer(
+    instance_count=1,
+    instance_type="ml.m5.2xlarge",
+    accept="text/csv",
+    max_payload=100,
+)
+
+transformer.transform("s3://<bucket>/test/", content_type="text/csv")
+```
+
+Deploying the model to a real-time endpoint:
+
+```python
+predictor = estimator.deploy(
+    initial_instance_count=1,
+    instance_type="ml.m5.2xlarge",
+)
+```
+
+Complete examples with version 3 of the SageMaker Python SDK, covering training, batch transform and real-time inference, are available in the sample notebooks:
+
+| Resource | Univariate | Multivariate |
+|---|---|---|
+| Sample notebook | [sample_notebook_univariate.ipynb](https://github.com/time-signal-labs/paano-ad/blob/main/sample_notebook_univariate.ipynb) | [sample_notebook_multivariate.ipynb](https://github.com/time-signal-labs/paano-ad/blob/main/sample_notebook_multivariate.ipynb) |
+| Sample data | [sample_data/univariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_data/univariate) | [sample_data/multivariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_data/multivariate) |
+| Sample output | [sample_output/univariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_output/univariate) | [sample_output/multivariate](https://github.com/time-signal-labs/paano-ad/tree/main/sample_output/multivariate) |
 
 ## References
 
