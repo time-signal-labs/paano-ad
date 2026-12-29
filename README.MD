@@ -18,11 +18,11 @@ At inference time, the encoder maps each patch of the new data (which can now in
 The cosine distance between each of these embeddings and its nearest embeddings in the memory bank is then used as an anomaly score: 
 the higher the score at a given time step, the more it deviates from the normal pattern learned during training.
 
+![PaAno training and inference.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-diagram.png)
+
 PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 2024) for both univariate and multivariate time series anomaly detection.
 
 The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
-
-![PaAno training and inference.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-diagram.png)
 
 ## Model implementation
 
