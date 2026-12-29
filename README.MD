@@ -22,6 +22,8 @@ PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 202
 
 The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
 
+![PaAno training and inference.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-diagram.png)
+
 ## Model implementation
 
 The algorithm implements PaAno in PyTorch. 
