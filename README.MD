@@ -39,6 +39,7 @@ Training jobs, batch transform jobs and real-time endpoints can use the followin
 
 PaAno is designed for measurements that are recorded at regular intervals and repeat over time.
 Typical examples are sensor readings from industrial equipment and connected devices, and metrics collected from IT infrastructure, services and networks.
+It is not intended for event-level data, or for data recorded at irregular intervals.
 
 ## Hyperparameters
 
@@ -167,7 +168,9 @@ Values must be finite numbers. The decimal separator is a dot (`.`), and thousan
 #### Training
 
 Only files ending in `.csv` directly inside the input directory are read. Subdirectories are ignored.
-A series can span multiple files, for example one file per month. Duplicate timestamps, sampling regularity and alignment are checked across the combined dataset. Training requires at least 100 patches, which correspond to `patch_size + 99` time steps, and shorter training datasets are rejected with an error.
+A series can span multiple files, for example one file per month. 
+Duplicate timestamps, sampling regularity and alignment are checked across the combined dataset. 
+Training requires at least 100 patches, which correspond to `patch_size + 99` time steps, and shorter training datasets are rejected with an error.
 
 #### Batch transform and real-time inference
 
