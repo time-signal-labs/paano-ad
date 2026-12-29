@@ -6,7 +6,7 @@ It runs training and inference from CSV data on CPU and GPU instances,
 and can be used for univariate and multivariate time series.
 The model is trained on normal data only and does not require anomaly labels.
 
-## Model description
+## Description
 
 PaAno detects anomalies by comparing short windows of the time series, called *patches*. 
 Each patch is mapped to an embedding vector by a convolutional encoder.
@@ -24,7 +24,7 @@ PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 202
 
 The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
 
-## Model implementation
+## Implementation
 
 The algorithm implements PaAno in PyTorch. 
 Its training and inference images extend the AWS Deep Learning Containers for PyTorch 2.6 (Python 3.12, CUDA 12).
