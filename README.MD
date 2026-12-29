@@ -1,27 +1,25 @@
 # PaAno Time Series Anomaly Detection
 
-The [PaAno Time Series Anomaly Detection algorithm from AWS Marketplace](MARKETPLACE_LINK) performs 
-time series anomaly detection with patch-based representation learning (PaAno, ICLR 2026). 
+The [PaAno Time Series Anomaly Detection algorithm from AWS Marketplace](https://aws.amazon.com/marketplace/pp/prodview-krkvp7lkcxcya) performs 
+time series anomaly detection with patch-based representation learning (PaAno, ICLR 2026).
 It runs training and inference from CSV data on CPU and GPU instances, 
 and can be used for univariate and multivariate time series.
 The model is trained on normal data only and does not require anomaly labels.
+The algorithm is implemented in PyTorch 2.6.
 
 ## Model description
 
-PaAno detects anomalies by comparing short windows of the time series, called *patches*, which are each mapped to an embedding vector by a convolutional encoder.
+PaAno detects anomalies by comparing short windows of the time series, called *patches*. 
+Each patch is mapped to an embedding vector by a convolutional encoder.
 
-The encoder is trained on a training set containing only normal data (i.e. without anomalies), 
-such that patches with similar temporal patterns have embeddings that are close to each other. 
-After the encoder has been trained, a representative set of the embeddings of the training patches is stored in a *memory bank*.
+The encoder is trained on normal data (i.e. without anomalies). 
+After the encoder has been trained, a representative set of the embeddings of the training data is stored in a *memory bank*.
 
-At inference time, the new data (which can now include anomalies) is split into patches in the same way, and the encoder maps each of them to its embedding. 
+At inference time, the encoder maps each patch of the new data (which can now include anomalies) to its embedding. 
 The cosine distance between each of these embeddings and its nearest embeddings in the memory bank is then used as an anomaly score: 
 the higher the score at a given time step, the more it deviates from the normal pattern learned during training.
 
-## Model details
-
-The algorithm follows the model described in the paper and is implemented in PyTorch 2.6.
-The encoder is a small 1D convolutional network, which keeps training and inference fast compared with anomaly detection methods built on large neural networks.
+PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 2024) for both univariate and multivariate time series anomaly detection.
 
 ## Intended use
 
@@ -56,12 +54,10 @@ See [Data format](#data-format) for the CSV format and the validation rules.
 
 **Input.** The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. The file should contain new observations of the same time series used for training, with the same `id` values. The data can include anomalies. Both batch transform jobs and real-time endpoints are supported.
 
-**Output.** The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, and `score` holds the anomaly score of the time step of the row. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
+**Output.** The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
 
-- **Univariate time series.** Each score refers to the single time series in the dataset.
-- **Multivariate time series.** Each score refers to all the time series at that time step, so it is repeated on every row that has that timestamp. The score does not identify the time series that caused it.
-
-Consider training a separate model on each individual time series, treating each of them as a univariate time series, if the time series are not related, or if you need to identify the anomalies separately in each time series.
+In the univariate case, each score refers to the single time series in the dataset.
+In the multivariate case, each score refers to all the time series in the dataset; consider training a separate model on each individual time series, treating each of them as a univariate time series, if the time series are not related, or if you need to identify the anomalies separately in each time series.
 
 The scores are returned as they are, without any thresholding. The sample notebooks show how to calibrate the threshold from the scores of the training data.
 
@@ -152,7 +148,7 @@ time,id,value
 - Leading and trailing whitespace is removed from column names and field values.
 - Series identifiers cannot be empty.
 
-A single distinct `id` represents a **univariate** time series. Multiple distinct IDs represent the variables of a single **multivariate** time series.
+A single distinct `id` represents a univariate time series. Multiple distinct IDs represent the variables of a single multivariate time series.
 
 ### Timestamps
 
@@ -198,12 +194,7 @@ Each series must satisfy the following requirements:
 - **Unique timestamps:** Each timestamp must appear exactly once per series.
 - **Regular sampling:** The interval between consecutive timestamps must be constant. Gaps and timestamp deviations that result in unequal intervals are rejected.
 
-For multivariate data, all series must share the same:
-
-- Sampling interval
-- First timestamp
-- Last timestamp
-
+For multivariate data, all series must share the same sampling interval, first timestamp and last timestamp.
 Together, these requirements ensure that all variables are observed on the same time grid.
 
 ### Minimum length
@@ -254,14 +245,7 @@ Invalid input is rejected with a descriptive error message identifying the affec
 
 Series-level errors, including duplicate timestamps, irregular sampling and misalignment, are reported together.
 
-Example:
-
-```text
-Invalid input data:
-  - Series ts1: 1 duplicate timestamps in january.csv, examples: 2026-01-01 00:01:00+00:00
-  - Series ts2: irregular sampling or missing timestamps. All intervals must be equal, found: 0 days 00:01:00 (count: 58), 0 days 00:02:00 (count: 1)
-```
-
 ## References
 
-- J. Park and S. Kang, "PaAno: Patch-Based Representation Learning for Time-Series Anomaly Detection," ICLR 2026, [arXiv:2602.01359](https://arxiv.org/abs/2602.01359).
+- J. Park and S. Kang, "PaAno: Patch-based representation learning for time-series anomaly detection," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2026. [arXiv:2602.01359](https://doi.org/10.48550/arXiv.2602.01359).
+- Q. Liu and J. Paparrizos, "The elephant in the room: Towards a reliable time-series anomaly detection benchmark," in *Adv. Neural Inf. Process. Syst.*, vol. 37, 2024, pp. 108231–108261. [NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/file/c3f3c690b7a99fba16d0efd35cb83b2c-Paper-Datasets_and_Benchmarks_Track.pdf).
