@@ -33,12 +33,12 @@ Typical examples are sensor readings from industrial equipment and connected dev
 
 The training algorithm takes as input the following hyperparameters:
 
-| Name | Type | Range | Default | Description |
-|---|---|---|---|---|
-| `patch_size` | `int` | 8 to 1024 | 96 | Length of a patch, in time steps. Choose a length that spans the shortest pattern describing normal behavior, for example one full cycle of a periodic series. Longer patches pick up longer patterns, but need more training data and more compute. |
-| `batch_size` | `int` | 16 to 4096 | 512 | Number of patches processed in each training iteration. |
-| `learning_rate` | `float` | 0.000001 to 0.1 | 0.0001 | Learning rate at the start of training. |
-| `iterations` | `int` | 1 to 10000 | 100 | Number of training iterations. |
+| Name | Type | Min | Max | Default | Description |
+|---|---|---|---|---|---|
+| `patch_size` | `int` | 8 | 1024 | 96 | Length of a patch, in time steps. Choose a length that spans the shortest pattern describing normal behavior, for example one full cycle of a periodic series. |
+| `batch_size` | `int` | 16 | 4096 | 512 | Number of patches processed in each training iteration. |
+| `learning_rate` | `float` | 0.000001 | 0.1 | 0.0001 | Learning rate at the start of training. |
+| `iterations` | `int` | 1 | 10000 | 100 | Number of training iterations. |
 
 All the other settings are fixed at the values used in the paper.
 Hyperparameter tuning jobs are not supported: according to the paper the model is highly robust to its hyperparameter configuration, and a tuning objective would need anomaly labels, which are rarely available in practice.
@@ -151,7 +151,7 @@ time,id,value
 - Leading and trailing whitespace is removed from column names and field values.
 - Series identifiers cannot be empty.
 
-A single distinct `id` represents a univariate time series. Multiple distinct IDs represent the variables of a single multivariate time series.
+A single distinct `id` represents a univariate time series. Multiple distinct `id`s represent the variables of a single multivariate time series.
 
 ### Timestamps
 
@@ -167,10 +167,10 @@ Timestamps can be given in ISO 8601 format or as Unix epoch:
 | Unix epoch (microseconds) | `1767225600000000` |
 | Unix epoch (nanoseconds) | `1767225600000000000` |
 
-- **Time zones:** All timestamps are converted to UTC. Timestamps without an explicit offset are assumed to be UTC.
-- **Epoch units:** Units are inferred from the magnitude of the integer. Each CSV must use a single epoch unit throughout.
-- **Consistency:** Use either ISO 8601 or Unix epoch timestamps throughout each CSV. Do not mix formats.
+- *Time zones:* All timestamps are converted to UTC. Timestamps without an explicit offset are assumed to be UTC.
+- *Epoch units:* Units are inferred from the magnitude of the integer. Each CSV must use a single epoch unit throughout.
 
+Use either ISO 8601 or Unix epoch timestamps throughout each CSV. Do not mix formats. 
 Other date formats, such as `01/02/2026` and `Jan 1 2026`, are not supported.
 
 ### Values
@@ -192,26 +192,23 @@ Values must be finite numbers. Use a dot (`.`) as the decimal separator and omit
 
 ### Time series requirements
 
-Each series must satisfy the following requirements:
+Each series must satisfy the following requirements: each timestamp must appear exactly once per series, and the interval between consecutive timestamps must be constant. Gaps and timestamp deviations that result in unequal intervals are rejected.
 
-- **Unique timestamps:** Each timestamp must appear exactly once per series.
-- **Regular sampling:** The interval between consecutive timestamps must be constant. Gaps and timestamp deviations that result in unequal intervals are rejected.
-
-For multivariate data, all series must share the same sampling interval, first timestamp and last timestamp.
+For multivariate data, all series must share the same sampling interval, the same first timestamp and the same last timestamp.
 Together, these requirements ensure that all variables are observed on the same time grid.
 
 ### Minimum length
 
-The model reads the data in overlapping windows of `patch_size` consecutive time steps, called patches. A dataset with `n` time steps produces `n - patch_size + 1` patches.
+The model reads the data in overlapping windows of `patch_size` consecutive time steps, called patches. A dataset with `n` time steps produces `n - patch_size + 1` patches. 
 
-Training:
+**Training:**
 
 | Length | Result |
 |---|---|
 | Fewer than 100 patches (`patch_size + 99` time steps) | Rejected with an error. |
 | 100 patches or more | Accepted. |
 
-Inference:
+**Inference:**
 
 | Length | Result |
 |---|---|
@@ -219,8 +216,6 @@ Inference:
 | `patch_size` time steps or more | Accepted. |
 
 For example, with a patch size of 96, training requires at least 195 time steps, while inference requires at least 96.
-
-The length is counted in time steps, not rows: a multivariate dataset with 3 series and 2,000 timestamps has 2,000 time steps.
 
 ### Input by execution mode
 
@@ -244,9 +239,7 @@ For batch transform, configure SageMaker to send each input file as a single req
 
 ### Validation errors
 
-Invalid input is rejected with a descriptive error message identifying the affected file, request or series. Where applicable, the message includes the first offending row and examples of invalid values or timestamps.
-
-Series-level errors, including duplicate timestamps, irregular sampling and misalignment, are reported together.
+Invalid input is rejected with a descriptive error message identifying the affected file, request or series.
 
 ## References
 
