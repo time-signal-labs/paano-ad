@@ -53,7 +53,7 @@ The training algorithm takes as input the following hyperparameters:
 | `iterations` | `int` | 1 | 10000 | 100 | Number of training iterations. |
 
 All the other settings are fixed at the values used in the paper.
-Hyperparameter tuning jobs are not supported: the model is relatively stable under different hyperparameter configuration, and a tuning objective would need anomaly labels, which are rarely available in practice.
+Hyperparameter tuning jobs are not supported: the model is relatively stable under different hyperparameter configurations, and a tuning objective would require anomaly labels, which are rarely available in practice.
 
 ## Training
 
