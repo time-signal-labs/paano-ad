@@ -87,6 +87,7 @@ In the univariate case, each score reflects the behavior of the single time seri
 *Anomaly scores of the univariate time series in [`sample_data/univariate/test.csv`](sample_data/univariate/test.csv).*
 
 In the multivariate case, each score refers to all the time series in the dataset. 
+It reflects the behavior of the individual time series and the relationships between them, but it does not indicate which time series are affected. 
 A separate model should be trained on each time series, treated as a univariate time series, when the time series are not related, or when the anomalies need to be attributed to individual time series.
 
 ![Anomaly scores of the multivariate sample.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-multivariate-sample.png)
