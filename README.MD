@@ -58,19 +58,27 @@ To compare different hyperparameter configurations, score a period of normal dat
 
 ## Training
 
-**Input.** The training algorithm has one input data channel: `training`. The channel is read in `File` mode and contains one or more CSV files (`text/csv`) with the time series. The training data should only contain normal data (i.e. without anomalies). 
+### Input
 
-**Output.** The training algorithm outputs the model artifacts, which contain the trained encoder and the memory bank.
+The training algorithm has one input data channel: `training`. The channel is read in `File` mode and contains one or more CSV files (`text/csv`) with the time series. The training data should only contain normal data (i.e. without anomalies). 
 
-**Resources.** A training job runs on one instance, and uses a single GPU when available. Distributed training and multi-GPU training are not supported.
+### Output
 
-The CSV format and the validation rules are described in [Data format](#data-format).
+The training algorithm outputs the model artifacts, which contain the trained encoder and the memory bank.
+
+### Resources
+
+A training job runs on one instance, and uses a single GPU when available. Distributed training and multi-GPU training are not supported.
 
 ## Inference
 
-**Input.** The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. The file should contain new observations of the same time series used for training, with the same `id` values. Both batch transform jobs and real-time endpoints are supported.
+### Input
 
-**Output.** The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
+The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. The file should contain new observations of the same time series used for training, with the same `id` values. Both batch transform jobs and real-time endpoints are supported.
+
+### Output
+
+The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
 
 In the univariate case, each score refers to the single time series in the dataset.
 
@@ -86,7 +94,9 @@ The scores are returned as they are, without any thresholding.
 The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
 This is only an example, and other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
 
-**Resources.** Inference runs on one instance, and uses a single GPU when available. Multi-GPU inference is not supported.
+### Resources
+
+Batch-transform jobs and real-time endpoints use a single GPU when available. Multi-GPU inference is not supported.
 
 ## Data format
 
