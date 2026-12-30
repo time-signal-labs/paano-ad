@@ -91,8 +91,7 @@ In the multivariate case, each score refers to all the time series in the datase
 *Anomaly scores of the multivariate time series in [`sample_data/multivariate/test.csv`](sample_data/multivariate/test.csv).*
 
 The scores are returned as they are, without any thresholding.
-The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
-This is only an example, and other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
+The threshold can be calibrated based on the scores of a period of normal data that was not used for training, or tuned on labeled anomalies when these are available.
 
 ### Resources
 
