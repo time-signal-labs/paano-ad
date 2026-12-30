@@ -54,6 +54,7 @@ The training algorithm takes as input the following hyperparameters:
 
 All the other settings are fixed at the values used in the paper.
 Hyperparameter tuning jobs are not supported: the model is relatively stable under different hyperparameter configurations, and a tuning objective would require anomaly labels, which are rarely available in practice.
+To compare different hyperparameter configurations, score a period of normal data that was not used for training, where the scores are expected to be low and stable, and a period containing known anomalies when this is available, where the scores are expected to peak at the anomalies.
 
 ## Training
 
