@@ -86,6 +86,8 @@ The scores are returned as they are, without any thresholding.
 The sample notebooks show how to calibrate a threshold using a multiple of the highest score of the training data, and how to flag the anomalies using this threshold.
 This is only an example, and other methods can be used, such as a threshold based on the scores of a period of normal data that was not used for training, or a threshold tuned on labeled anomalies when these are available.
 
+**Resources.** Inference runs on one instance, and uses a single GPU when available. Multi-GPU inference is not supported.
+
 ## Data format
 
 Training, batch transform and real-time inference use the same CSV format and validation rules.
