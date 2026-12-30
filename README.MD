@@ -53,7 +53,7 @@ The training algorithm takes as input the following hyperparameters:
 | `iterations` | `int` | 1 | 10000 | 100 | Number of training iterations. |
 
 All the other settings are fixed at the values used in the paper.
-Hyperparameter tuning jobs are not supported: according to the paper the model is highly robust to its hyperparameter configuration, and a tuning objective would need anomaly labels, which are rarely available in practice.
+Hyperparameter tuning jobs are not supported: the model is relatively stable under different hyperparameter configuration, and a tuning objective would need anomaly labels, which are rarely available in practice.
 
 ## Training
 
@@ -61,7 +61,7 @@ Hyperparameter tuning jobs are not supported: according to the paper the model i
 
 **Output.** The training algorithm outputs the model artifacts, which contain the trained encoder and the memory bank.
 
-**Resources.** A training job runs on one instance, on its GPU if it has one and on its CPU otherwise. Training across several instances or several GPUs is not available.
+**Resources.** A training job runs on one instance, and uses a single GPU when available. Distributed training and multi-GPU training are not supported.
 
 The CSV format and the validation rules are described in [Data format](#data-format).
 
