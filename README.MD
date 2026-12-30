@@ -82,13 +82,15 @@ The inference algorithm takes as input a CSV file (`text/csv`) in the same forma
 The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
 
 In the univariate case, each score refers to the single time series in the dataset.
-In the multivariate case, each score refers to all the time series in the dataset. A separate model should be trained on each individual time series, treated as a univariate time series, when the time series are not related, or when the anomalies need to be identified separately in each of them.
 
 ![Anomaly scores of the univariate sample.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-univariate-sample.png)
 *Anomaly scores of the univariate time series in [`sample_data/univariate/test.csv`](sample_data/univariate/test.csv).*
 
+In the multivariate case, each score refers to all the time series in the dataset. 
 ![Anomaly scores of the multivariate sample.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-multivariate-sample.png)
 *Anomaly scores of the multivariate time series in [`sample_data/multivariate/test.csv`](sample_data/multivariate/test.csv).*
+
+A separate model should be trained on each individual time series, treated as a univariate time series, when the time series are not related, or when the anomalies need to be identified separately in each of them.
 
 The scores are returned as they are, without any thresholding.
 The threshold can be calibrated based on the scores of a period of normal data that was not used for training, or tuned on labeled anomalies when these are available.
