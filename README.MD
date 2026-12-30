@@ -76,7 +76,7 @@ In the univariate case, each score refers to the single time series in the datas
 ![Anomaly scores of the univariate sample.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-univariate-sample.png)
 *Anomaly scores of the univariate time series in [`sample_data/univariate/test.csv`](sample_data/univariate/test.csv).*
 
-In the multivariate case, each score refers to all the time series in the dataset; a separate model can be trained on each individual time series, treated as a univariate time series, when the time series are not related or when the anomalies need to be identified separately in each of them.
+In the multivariate case, each score refers to all the time series in the dataset. A separate model should be trained on each individual time series, treated as a univariate time series, when the time series are not related, or when the anomalies need to be identified separately in each of them.
 
 ![Anomaly scores of the multivariate sample.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-multivariate-sample.png)
 *Anomaly scores of the multivariate time series in [`sample_data/multivariate/test.csv`](sample_data/multivariate/test.csv).*
@@ -240,4 +240,3 @@ Complete examples with version 3 of the SageMaker Python SDK, covering training,
 ## References
 
 - J. Park and S. Kang, "PaAno: Patch-based representation learning for time-series anomaly detection," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2026. [arXiv:2602.01359](https://doi.org/10.48550/arXiv.2602.01359).
-- Q. Liu and J. Paparrizos, "The elephant in the room: Towards a reliable time-series anomaly detection benchmark," in *Adv. Neural Inf. Process. Syst.*, vol. 37, 2024, pp. 108231–108261. [NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/file/c3f3c690b7a99fba16d0efd35cb83b2c-Paper-Datasets_and_Benchmarks_Track.pdf).
