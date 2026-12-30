@@ -61,7 +61,11 @@ To compare different hyperparameter configurations, score a period of normal dat
 
 ### Input
 
-The training algorithm has one input data channel: `training`. The channel is read in `File` mode and contains one or more CSV files (`text/csv`) with the time series. The training data should only contain normal data (i.e. without anomalies). 
+The training algorithm has one input data channel: `training`. 
+The channel is read in `File` mode and contains one or more CSV files (`text/csv`).
+Each CSV file must contain the columns `time` (the timestamp of the observation), `id` (the time series identifier) and `value` (the numerical measurement).
+
+See [Data format](#data-format) for the CSV format and the data validation rules.
 
 ### Output
 
@@ -75,11 +79,15 @@ A training job runs on one instance, and uses a single GPU when available. Distr
 
 ### Input
 
-The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. The file should contain new observations of the same time series used for training, with the same `id` values. Both batch transform jobs and real-time endpoints are supported.
+The inference algorithm takes as input a CSV file (`text/csv`) in the same format as the training data. 
+The file should contain new observations of the same time series used for training, with the same `id` values. 
+Both batch transform jobs and real-time endpoints are supported.
 
 ### Output
 
-The inference algorithm returns a CSV file (`text/csv`) with four columns, in this order: `time`, `id`, `value` and `score`. The first three come from the input, while `score` is the output anomaly score. The rows are ordered by `id` and then by `time`, the timestamps are expressed in UTC, and any other column of the input is dropped.
+The inference algorithm returns a CSV file (`text/csv`) with four columns: `time`, `id`, `value` and `score`. 
+The first three columns come from the input, while `score` is the output anomaly score. 
+The rows are ordered by `id` and by `time`, and the timestamps are expressed in UTC.
 
 In the univariate case, each score reflects the behavior of the single time series in the dataset, so every anomaly can be attributed to it directly.
 
