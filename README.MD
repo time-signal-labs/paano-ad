@@ -20,8 +20,6 @@ the higher the score at a given time step, the more it deviates from the normal 
 
 ![PaAno training and inference.](https://timesignallabs.s3.eu-west-1.amazonaws.com/paano-ad/paano-diagram.png)
 
-PaAno achieved state-of-the-art performance on the TSB-AD benchmark (NeurIPS 2024) for both univariate and multivariate time series anomaly detection.
-
 The authors' original implementation is available on [GitHub](https://github.com/jinnnju/PaAno).
 
 ## Implementation
@@ -263,4 +261,3 @@ Complete examples with version 3 of the SageMaker Python SDK, covering training,
 ## References
 
 - J. Park and S. Kang, "PaAno: Patch-based representation learning for time-series anomaly detection," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2026. [arXiv:2602.01359](https://doi.org/10.48550/arXiv.2602.01359).
-- Q. Liu and J. Paparrizos, "The elephant in the room: Towards a reliable time-series anomaly detection benchmark," in *Adv. Neural Inf. Process. Syst.*, vol. 37, 2024, pp. 108231–108261. [NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/file/c3f3c690b7a99fba16d0efd35cb83b2c-Paper-Datasets_and_Benchmarks_Track.pdf).
